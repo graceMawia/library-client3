@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import ReadingListButton from '../components/ReadingListButton.jsx'
 import StateMessage from '../components/StateMessage.jsx'
 import { errorMessage, fetchBook, isCanceled } from '../lib/api.js'
 import { spineFor } from '../lib/spine.js'
@@ -81,6 +82,7 @@ export default function BookDetail() {
           <h1 className="font-serif text-3xl font-bold leading-tight">{book.title}</h1>
           <p className="mt-1 text-lg text-muted">by {book.author}</p>
           {book.genre?.name && <p className="mt-3 text-spruce">{book.genre.name}</p>}
+          <div className="mt-5"><ReadingListButton book={book} /></div>
 
           {book.description && <p className="mt-6 max-w-prose leading-relaxed">{book.description}</p>}
 

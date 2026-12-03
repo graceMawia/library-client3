@@ -35,3 +35,47 @@ export function errorMessage(err) {
 }
 
 export const isCanceled = axios.isCancel
+
+// ---------- Week 4: auth + bookings ----------
+
+// Attach the JWT (if the user is logged in) to every request.
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+/**
+ * ASSUMPTIONS about your Week 2 auth endpoints (adjust here if yours differ):
+ *   POST /auth/register  { email, password, name? }  -> created user
+ *   POST /auth/login     { email, password }         -> { access_token }
+ */
+export async function loginRequest(email, password) {
+  const res = await api.post('/auth/login', { email: email.trim(), password })
+  const token = res.data?.access_token ?? res.data?.accessToken ?? res.data?.token
+  if (!token) throw new Error('The server did not return a login token.')
+  return token
+}
+
+export async function registerRequest({ name, email, password }) {
+  const body = { email: email.trim(), password }
+  if (name?.trim()) body.name = name.trim()
+  return (await api.post('/auth/register', body)).data
+}
+
+export function authErrorMessage(err) {
+  const status = err?.response?.status
+  const msg = err?.response?.data?.message
+  if (status === 401) return 'Incorrect email or password.'
+  if (status === 409) return 'An account with that email already exists. Try logging in instead.'
+  if (status === 400 && msg) return Array.isArray(msg) ? msg.join('. ') : String(msg)
+  if (err?.response || err?.request) return errorMessage(err)
+  return err?.message ?? 'Something went wrong. Please try again.'
+}
+
+// PLACEHOLDER: the bookings backend arrives next week. Replace the body with
+//   return (await api.post('/bookings', booking)).data
+export async function createBooking(booking) {
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  return { ...booking, id: Date.now() }
+}
