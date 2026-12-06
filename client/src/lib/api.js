@@ -76,6 +76,5 @@ export function authErrorMessage(err) {
 // PLACEHOLDER: the bookings backend arrives next week. Replace the body with
 //   return (await api.post('/bookings', booking)).data
 export async function createBooking(booking) {
-  await new Promise((resolve) => setTimeout(resolve, 600))
-  return { ...booking, id: Date.now() }
+  return (await api.post("/bookings", booking)).data
 }
